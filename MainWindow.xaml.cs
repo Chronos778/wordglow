@@ -68,6 +68,15 @@ public partial class MainWindow : Window
         Sooner.Click += (_, _) => _app.Nudge(0.25);
         Later.Click += (_, _) => _app.Nudge(-0.25);
         OnTime.Click += (_, _) => _app.Nudge(-_app.Offset);
+        PrevTrack.Click += (_, _) => _ = _app.PreviousTrackAsync();
+        PlayPause.Click += (_, _) => _ = _app.TogglePlayPauseAsync();
+        NextTrack.Click += (_, _) => _ = _app.NextTrackAsync();
+        ProgressHit.MouseLeftButtonDown += (_, e) =>
+        {
+            if (_app.Playing is not { Duration: > 0 } song || ProgressTrack.ActualWidth <= 0) return;
+            double frac = Math.Clamp(e.GetPosition(ProgressTrack).X / ProgressTrack.ActualWidth, 0, 1);
+            _ = _app.SeekAsync(song.Duration * frac);
+        };
         Tune.Checked += (_, _) => Slide(open: true);
         Tune.Unchecked += (_, _) => Slide(open: false);
         foreach (string face in Looks.Faces.Prepend("")) Faces.Children.Add(Face(face));
@@ -161,6 +170,9 @@ public partial class MainWindow : Window
         SongDetail.Text = song is null ? "Play a song in Spotify, Apple Music or a browser. These lyrics are a sample."
             : string.Join("  ·  ", new[] { song.Artist, _app.Status == Controller.Found.Synced ? "" : _app.State }.Where(part => part.Length > 0));
         Art.Background = _app.CoverPicture is { } picture ? new ImageBrush(picture) { Stretch = Stretch.UniformToFill } : Blend(look.Colours);
+        ProgressFill.Background = new SolidColorBrush(look.Colours.Accent);
+        Transport.Visibility = song is null ? Visibility.Collapsed : Visibility.Visible;
+        PlayPause.Content = song is { Playing: true } ? "\uE769" : "\uE768";
         Note.Visibility = _app.CoverPicture is null ? Visibility.Visible : Visibility.Collapsed;
 
         if (_staged is not null && _staged != Looking()) Restage();
@@ -231,6 +243,7 @@ public partial class MainWindow : Window
             _lines = lines;
         }
         _stage.Step(_app.Above ? null : lines, t, dt);
+        UpdateProgress();
         if (Panel.Visibility == Visibility.Visible) _miniature.Step(lines, t, dt);
         foreach (var tile in _tiles.Values) Preview(tile, dt);
 
@@ -241,6 +254,28 @@ public partial class MainWindow : Window
         if (shown == _shown) return;
         Controls.Opacity = _shown = shown;
         Cursor = shown == 0 ? Cursors.None : null;
+    }
+
+    void UpdateProgress()
+    {
+        if (_app.Playing is not { Duration: > 0 } song)
+        {
+            if (ProgressHit.Visibility != Visibility.Collapsed) ProgressHit.Visibility = Visibility.Collapsed;
+            if (SongTime.Text.Length > 0) SongTime.Text = "";
+            return;
+        }
+        double pos = Math.Clamp(_app.Position, 0, song.Duration);
+        if (ProgressHit.Visibility != Visibility.Visible) ProgressHit.Visibility = Visibility.Visible;
+        double width = ProgressTrack.ActualWidth * (pos / song.Duration);
+        if (double.IsNaN(ProgressFill.Width) || Math.Abs(width - ProgressFill.Width) >= 0.5) ProgressFill.Width = width;
+        string clock = $"{ClockText(pos)} / {ClockText(song.Duration)}";
+        if (SongTime.Text != clock) SongTime.Text = clock;
+    }
+
+    static string ClockText(double seconds)
+    {
+        var span = TimeSpan.FromSeconds(Math.Max(0, seconds));
+        return span.TotalHours >= 1 ? $"{(int)span.TotalHours}:{span.Minutes:D2}:{span.Seconds:D2}" : $"{span.Minutes}:{span.Seconds:D2}";
     }
 
     /// <summary>Whether the lyrics here can be read: no other window covers more than a quarter of where they go.</summary>

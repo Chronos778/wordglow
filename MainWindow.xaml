@@ -438,22 +438,36 @@
                 <Viewbox Margin="22,0" MaxWidth="1500">
                     <UniformGrid x:Name="Tiles" Columns="9" Width="1460" Height="98" KeyboardNavigation.TabNavigation="Once" AutomationProperties.Name="Style"/>
                 </Viewbox>
-                <Grid Margin="28,20,28,0" Height="48">
+                <Grid Margin="28,20,28,0" MinHeight="52">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition/>
+                        <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <Border x:Name="Art" Width="48" Height="48" CornerRadius="10">
                         <TextBlock x:Name="Note" Text="&#xEC4F;" FontFamily="{StaticResource Icons}" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
-                    <StackPanel Grid.Column="1" Margin="14,0,24,0" VerticalAlignment="Center">
-                        <TextBlock x:Name="SongTitle" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                    <StackPanel Grid.Column="1" Margin="14,0,18,0" VerticalAlignment="Center">
+                        <DockPanel>
+                            <TextBlock x:Name="SongTime" DockPanel.Dock="Right" FontSize="11.5" Foreground="#8FFFFFFF" VerticalAlignment="Bottom" Margin="12,0,0,1"/>
+                            <TextBlock x:Name="SongTitle" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                        </DockPanel>
                         <TextBlock x:Name="SongDetail" Foreground="{StaticResource Muted}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite"/>
+                        <Grid x:Name="ProgressHit" Height="10" Margin="0,2,0,0" Background="Transparent" Cursor="Hand" Visibility="Collapsed" ToolTip="Click to seek">
+                            <Border x:Name="ProgressTrack" Height="3" CornerRadius="1.5" Background="#26FFFFFF" VerticalAlignment="Center" ClipToBounds="True">
+                                <Border x:Name="ProgressFill" HorizontalAlignment="Left" CornerRadius="1.5" Background="White" Width="0"/>
+                            </Border>
+                        </Grid>
                     </StackPanel>
-                    <ToggleButton x:Name="ShowLyrics" Grid.Column="2" Style="{StaticResource Switch}" Content="Show on desktop" Margin="0,0,20,0" VerticalAlignment="Center"/>
-                    <ToggleButton x:Name="Tune" Grid.Column="3" Style="{StaticResource Pill}" VerticalAlignment="Center" AutomationProperties.Name="Tune">
+                    <StackPanel x:Name="Transport" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,0" Visibility="Collapsed">
+                        <Button x:Name="PrevTrack" Style="{StaticResource Small}" Margin="0,0,4,0" Padding="9,0" Height="32" FontFamily="{StaticResource Icons}" FontWeight="Normal" Content="&#xE892;" ToolTip="Previous track" AutomationProperties.Name="Previous track"/>
+                        <Button x:Name="PlayPause" Style="{StaticResource Small}" Margin="0,0,4,0" Padding="11,0" Height="32" FontFamily="{StaticResource Icons}" FontWeight="Normal" Content="&#xE768;" ToolTip="Play or pause" AutomationProperties.Name="Play or pause"/>
+                        <Button x:Name="NextTrack" Style="{StaticResource Small}" Margin="0" Padding="9,0" Height="32" FontFamily="{StaticResource Icons}" FontWeight="Normal" Content="&#xE893;" ToolTip="Next track" AutomationProperties.Name="Next track"/>
+                    </StackPanel>
+                    <ToggleButton x:Name="ShowLyrics" Grid.Column="3" Style="{StaticResource Switch}" Content="Show on desktop" Margin="0,0,20,0" VerticalAlignment="Center"/>
+                    <ToggleButton x:Name="Tune" Grid.Column="4" Style="{StaticResource Pill}" VerticalAlignment="Center" AutomationProperties.Name="Tune">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE9E9;" FontFamily="{StaticResource Icons}" FontSize="14" FontWeight="Normal" VerticalAlignment="Center" Margin="0,1,9,0"/>
                             <TextBlock Text="Tune"/>
